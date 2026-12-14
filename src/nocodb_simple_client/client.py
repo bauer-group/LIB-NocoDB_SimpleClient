@@ -527,7 +527,7 @@ class NocoDBClient:
                 "INVALID_RESPONSE",
                 f"No record ID returned from update operation. Response: {response}",
             )
-        return record_id  # type: ignore[no-any-return]
+        return record_id
 
     def delete_record(
         self, table_id: str, record_id: int | str, base_id: str | None = None

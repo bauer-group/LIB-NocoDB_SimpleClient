@@ -144,7 +144,7 @@ class NocoDBConfig:
                 try:
                     import tomllib
                 except ImportError:
-                    import tomli as tomllib  # type: ignore[no-redef]
+                    import tomli as tomllib
 
                 with open(config_path, "rb") as f:
                     data = tomllib.load(f)
