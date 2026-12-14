@@ -2,6 +2,41 @@
 
 <!-- version list -->
 
+## v1.3.7 (2026-12-14)
+
+### Bug Fixes
+
+- **ci**: Added the missing permissions block
+  ([`f3e9988`](https://github.com/bauer-group/LIB-NocoDB_SimpleClient/commit/f3e9988f7c00f9c5462a5ea8210b5cb48d3f5958))
+
+### Chores
+
+- **ci**: Removed issue AI summary workflow
+  ([`53d92ec`](https://github.com/bauer-group/LIB-NocoDB_SimpleClient/commit/53d92ec4f4dc3072dfc50a158ed963ec4a85cecd))
+
+- **ci**: Removed redundant teams notification
+  ([`f88e4f2`](https://github.com/bauer-group/LIB-NocoDB_SimpleClient/commit/f88e4f2d3e9afb3b61e490e1eee92f3f3ec872d2))
+
+- **codeowners**: Reassigned ownership to core team [skip ci]
+  ([`8849617`](https://github.com/bauer-group/LIB-NocoDB_SimpleClient/commit/8849617a748cd5ed5e68342268a8d84f4b55baa7))
+
+- **types**: Removed type-ignore comments mypy 2 reports as unused
+  ([`15223a6`](https://github.com/bauer-group/LIB-NocoDB_SimpleClient/commit/15223a63f6680174cef41d4864d921988c80b234))
+
+### Continuous Integration
+
+- **dependabot**: Moved the update schedule to Sunday afternoon
+  ([`8dd975d`](https://github.com/bauer-group/LIB-NocoDB_SimpleClient/commit/8dd975daa451324eac7e2dc843223961d2667ff2))
+
+### Documentation
+
+- Update README.MD [automated]
+  ([`6f6e2d1`](https://github.com/bauer-group/LIB-NocoDB_SimpleClient/commit/6f6e2d13e04aa51d0fa584c191acca29ac967f80))
+
+- Update SECURITY.MD [automated]
+  ([`c0a52dd`](https://github.com/bauer-group/LIB-NocoDB_SimpleClient/commit/c0a52ddd4ae5a65c0e5718a77bd07e51eac910a1))
+
+
 ## v1.3.6 (2026-05-31)
 
 ### Bug Fixes
