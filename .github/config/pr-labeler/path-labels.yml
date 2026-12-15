@@ -1,188 +1,234 @@
 # PR Labeler Configuration for NocoDB Simple Client
-# Automatically assigns labels based on file changes
+#
+# This file is handed VERBATIM to actions/labeler as its `configuration-path`
+# (.github/workflows/pr-labeler.yml -> automation-templates/pr-labeler.yml ->
+# modules-pr-labeler.yml -> actions/labeler-triage -> actions/labeler@v7).
+# Nothing in that chain pre-processes it, so it must be a pure actions/labeler
+# v5+ config and nothing else.
+#
+# SCHEMA -- read this before editing:
+#   * Every top-level key is a LABEL NAME. The only exceptions labeler reserves
+#     are `changed-files-labels-limit` and `max-files-changed`. A top-level key
+#     that is not a label name is parsed AS one and fails the run:
+#       Error: found unexpected type for label 'X' (should be array of config options)
+#   * A label's value must be an ARRAY OF OBJECTS. The pre-v5 shorthand
+#     `label: [glob, glob]` (an array of strings) raises that same error.
+#   * Entries within one label are OR-ed. Inside an entry use `all:` to require
+#     every condition.
+#   * Globs are minimatch and CASE-SENSITIVE. A bare directory prefix matches
+#     NOTHING -- write `docs/**`, not `docs/`. This repo has README.MD and
+#     SECURITY.MD in caps, but CHANGELOG.md in lower case.
+#   * head-branch / base-branch values are JavaScript regexes, not globs.
+#
+# PREREQUISITE: every label below must already exist in the repository. The
+# reusable workflow caps the token at `contents: read` + `pull-requests: write`,
+# so labeler cannot create a missing label -- it fails the job with a 403
+# instead. Adding a label here therefore means running `gh label create` too.
+#
+# `sync-labels: true` is set by the caller, so a label listed here is fully
+# managed: it is REMOVED from a PR that stops matching. Dependabot's own labels
+# (`dependencies`, `github_actions`) are deliberately not listed.
 
-# Size labels based on lines of code changed
-size-labels:
-  xs: 0-10
-  small: 11-50
-  medium: 51-200
-  large: 201-500
-  xl: 501-1000
-  xxl: 1001+
+# -- Area: which part of the library a PR touches ------------------------------
 
-# Path-based labeling rules
-path-labels:
-  # Source code changes
-  "src/nocodb_simple_client/":
-    - "area: core"
-    - "type: enhancement"
+"area: core":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/nocodb_simple_client/**"
 
-  "src/nocodb_simple_client/client.py":
-    - "area: client"
-    - "component: api"
+"area: client":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/nocodb_simple_client/client.py"
 
-  "src/nocodb_simple_client/table.py":
-    - "area: table"
-    - "component: table-operations"
+"area: table":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/nocodb_simple_client/table.py"
 
-  "src/nocodb_simple_client/exceptions.py":
-    - "area: exceptions"
-    - "component: error-handling"
+"area: exceptions":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/nocodb_simple_client/exceptions.py"
 
-  # Test changes
-  "tests/":
-    - "area: tests"
-    - "type: testing"
+"area: tests":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "tests/**"
 
-  "tests/test_client.py":
-    - "area: tests"
-    - "component: client-tests"
+"area: documentation":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "README.MD"
+          - "docs/**"
+          - "CHANGELOG.md"
 
-  "tests/test_table.py":
-    - "area: tests"
-    - "component: table-tests"
+"area: examples":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "examples/**"
 
-  "tests/test_integration.py":
-    - "area: tests"
-    - "type: integration"
-    - "priority: high"
+"area: build":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "pyproject.toml"
 
-  # Documentation changes
-  "README.MD":
-    - "area: documentation"
-    - "type: documentation"
+"area: ci/cd":
+  - changed-files:
+      - any-glob-to-any-file:
+          - ".github/workflows/**"
 
-  "docs/":
-    - "area: documentation"
-    - "type: documentation"
+"area: security":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "SECURITY.MD"
+          - ".github/workflows/security.yml"
 
-  "CHANGELOG.MD":
-    - "area: documentation"
-    - "type: changelog"
+# -- Component: the single modules with their own tests -----------------------
 
-  # Examples
-  "examples/":
-    - "area: examples"
-    - "type: documentation"
+"component: api":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/nocodb_simple_client/client.py"
 
-  # Configuration changes
-  "pyproject.toml":
-    - "area: build"
-    - "type: build"
-    - "priority: medium"
+"component: table-operations":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/nocodb_simple_client/table.py"
 
-  ".github/workflows/":
-    - "area: ci/cd"
-    - "type: ci"
-    - "priority: medium"
+"component: error-handling":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/nocodb_simple_client/exceptions.py"
 
-  ".github/workflows/ci-cd.yml":
-    - "area: ci/cd"
-    - "type: ci"
-    - "priority: high"
+"component: client-tests":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "tests/test_client.py"
 
-  ".github/workflows/release.yml":
-    - "area: ci/cd"
-    - "type: release"
-    - "priority: high"
+"component: table-tests":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "tests/test_table.py"
 
-  # Security files
-  "SECURITY.MD":
-    - "area: security"
-    - "type: security"
-    - "priority: high"
+# -- Type: what kind of change, from the branch name or the paths touched ------
 
-  ".github/workflows/security.yml":
-    - "area: security"
-    - "type: security"
-    - "priority: high"
+"type: feature":
+  - head-branch:
+      - "^feat(ure)?/"
 
-# Branch-based labeling
-branch-labels:
-  feature/*:
-    - "type: feature"
-  fix/*:
-    - "type: bugfix"
-  hotfix/*:
-    - "type: hotfix"
-    - "priority: critical"
-  chore/*:
-    - "type: chore"
-  docs/*:
-    - "type: documentation"
-  test/*:
-    - "type: testing"
-  ci/*:
-    - "type: ci"
-  security/*:
-    - "type: security"
-    - "priority: high"
-  refactor/*:
-    - "type: refactor"
+"type: bugfix":
+  - head-branch:
+      - "^fix/"
+      - "^bugfix/"
 
-# Title-based labeling (regex patterns)
-title-labels:
-  - pattern: "(?i)(breaking|major)"
-    labels:
-      - "type: breaking-change"
-      - "priority: critical"
+"type: hotfix":
+  - head-branch:
+      - "^hotfix/"
 
-  - pattern: "(?i)(fix|bug)"
-    labels:
-      - "type: bugfix"
+"type: chore":
+  - head-branch:
+      - "^chore/"
 
-  - pattern: "(?i)(feat|feature)"
-    labels:
-      - "type: feature"
+"type: refactor":
+  - head-branch:
+      - "^refactor/"
 
-  - pattern: "(?i)(doc|documentation)"
-    labels:
-      - "type: documentation"
+"type: enhancement":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/nocodb_simple_client/**"
 
-  - pattern: "(?i)(test|testing)"
-    labels:
-      - "type: testing"
+"type: documentation":
+  - head-branch:
+      - "^docs?/"
+  - changed-files:
+      - any-glob-to-any-file:
+          - "README.MD"
+          - "docs/**"
+          - "examples/**"
 
-  - pattern: "(?i)(security|vulnerability|cve)"
-    labels:
-      - "type: security"
-      - "priority: high"
+"type: changelog":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "CHANGELOG.md"
 
-  - pattern: "(?i)(performance|perf|optimization)"
-    labels:
-      - "type: performance"
+"type: testing":
+  - head-branch:
+      - "^test/"
+  - changed-files:
+      - any-glob-to-any-file:
+          - "tests/**"
 
-  - pattern: "(?i)(refactor|cleanup)"
-    labels:
-      - "type: refactor"
+"type: integration":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "tests/test_integration.py"
 
-  - pattern: "(?i)(ci|workflow|github actions)"
-    labels:
-      - "type: ci"
+"type: build":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "pyproject.toml"
 
-# Auto-reviewers based on areas
-auto-reviewers:
-  "area: core":
-    reviewers:
-      - "karl.bauer@bauer-group.com"
+"type: ci":
+  - head-branch:
+      - "^ci/"
+  - changed-files:
+      - any-glob-to-any-file:
+          - ".github/workflows/**"
 
-  "type: security":
-    reviewers:
-      - "karl.bauer@bauer-group.com"
-    review-required: true
+"type: security":
+  - head-branch:
+      - "^security/"
+  - changed-files:
+      - any-glob-to-any-file:
+          - "SECURITY.MD"
+          - ".github/workflows/security.yml"
 
-  "type: breaking-change":
-    reviewers:
-      - "karl.bauer@bauer-group.com"
-    review-required: true
+# -- Priority ------------------------------------------------------------------
 
-# Special handling
-special-labels:
-  draft:
-    - "status: draft"
+"priority: critical":
+  - head-branch:
+      - "^hotfix/"
 
-  ready-for-review:
-    remove:
-      - "status: draft"
-    add:
-      - "status: ready-for-review"
+"priority: high":
+  - head-branch:
+      - "^security/"
+  - changed-files:
+      - any-glob-to-any-file:
+          - "SECURITY.MD"
+          - ".github/workflows/security.yml"
+          - "tests/test_integration.py"
+
+"priority: medium":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "pyproject.toml"
+          - ".github/workflows/**"
+
+# -----------------------------------------------------------------------------
+# Removed -- these blocks had no consumer anywhere in the workflow chain and
+# were only ever visible to actions/labeler, which read each of them as a
+# label name and failed the run:
+#
+#   size-labels:     the `size-labels: true` workflow input drives a bash step
+#                    in the composite action with its own hardcoded thresholds
+#                    and names (size/XS < 10 ... size/XXL).
+#   path-labels:     a wrapper key labeler has no concept of. Its contents are
+#                    inverted above: labeler is keyed by label, not by path.
+#                    Rules for .github/workflows/ci-cd.yml and release.yml
+#                    (and their `type: release` label) were dropped: neither
+#                    file exists in this repository.
+#   branch-labels:   became the `head-branch` entries above. These are regexes
+#                    now, not globs -- `feature/*` became `^feat(ure)?/`.
+#   title-labels:    actions/labeler cannot match PR titles at all. Title-based
+#                    labelling is a hardcoded keyword grep in the composite
+#                    action.
+#   auto-reviewers:  the `auto-assign` step reads CODEOWNERS; it never read
+#                    this block. Reviewer assignment lives in .github/CODEOWNERS.
+#   special-labels:  no step in the chain handles draft/ready-for-review.
+#
+# `custom-rules` (.github/config/pr-labeler/triage-rules.yml) is passed to the
+# composite action but its handler is still a stub upstream, so that file is
+# inert today. It is left in place unchanged.
+# -----------------------------------------------------------------------------
