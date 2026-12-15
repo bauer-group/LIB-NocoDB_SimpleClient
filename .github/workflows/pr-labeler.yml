@@ -4,7 +4,7 @@ name: 🏷️ PR Labeler
 # Uses the modular PR labeler from Bauer Group automation templates
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, synchronize, reopened]
 
   workflow_dispatch:
